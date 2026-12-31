@@ -50,4 +50,721 @@
         radial-gradient(700px circle at 50% 50%, rgba(158, 27, 50, 0.14), transparent 70%);
     }
 
-    #ambientCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none
+    #ambientCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    #burstCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+
+    .font-script { font-family: 'Great Vibes', cursive; }
+    .font-dancing { font-family: 'Dancing Script', cursive; }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-sans-clean { font-family: 'Poppins', sans-serif; }
+
+    .scene-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .envelope-stage {
+      perspective: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .envelope-float { animation: gentleFloat 4.2s ease-in-out infinite; width: 100%; display: flex; justify-content: center; }
+    .envelope-float.paused { animation: none; }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-12px) rotate(0.6deg); }
+    }
+
+    .envelope {
+      position: relative;
+      width: min(92vw, 390px);
+      height: min(62vw, 260px);
+      min-height: 220px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #fff8ee 0%, #f5e2cf 55%, #edd1bf 100%);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(229, 190, 115, 0.55), 0 0 40px rgba(217, 59, 88, 0.25);
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .envelope:hover:not(.is-opening):not(.is-open) { transform: translateY(-4px) scale(1.015); }
+
+    .paper-texture {
+      background-image:
+        radial-gradient(rgba(158, 27, 50, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(229, 190, 115, 0.06) 1px, transparent 0);
+      background-size: 22px 22px, 17px 17px;
+      background-position: 0 0, 9px 11px;
+    }
+
+    .envelope-inner {
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #5e1123 0%, #3e0916 100%);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .envelope-inner::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(229, 190, 115, 0.35);
+      border-radius: 5px;
+    }
+
+    .envelope-letter-peek {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 82%;
+      background: linear-gradient(180deg, #fffcf6 0%, #f6e7d4 100%);
+      border-radius: 8px;
+      border: 1px solid rgba(229, 190, 115, 0.65);
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 14px;
+      transform: translateY(0%);
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .envelope.is-opening .envelope-letter-peek { transform: translateY(-78%); }
+
+    .envelope-pocket { position: absolute; inset: 0; border-radius: 10px; z-index: 3; pointer-events: none; overflow: hidden; }
+    .flap-left { position: absolute; inset: 0; background: linear-gradient(135deg, #faeee1 0%, #ebd2be 100%); clip-path: polygon(0 0, 52% 52%, 0 100%); }
+    .flap-right { position: absolute; inset: 0; background: linear-gradient(225deg, #faeee1 0%, #e7cab4 100%); clip-path: polygon(100% 0, 48% 52%, 100% 100%); }
+    .flap-bottom { position: absolute; inset: 0; background: linear-gradient(0deg, #f3dec9 0%, #fff6ec 100%); clip-path: polygon(0 100%, 50% 48%, 100% 100%); }
+
+    .envelope-gold-trim { position: absolute; inset: 8px; border: 1px solid rgba(212, 169, 92, 0.45); border-radius: 6px; z-index: 4; pointer-events: none; }
+
+    .flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.95s cubic-bezier(0.38, 0.05, 0.25, 1), z-index 0.1s linear 0.4s;
+      z-index: 5;
+      backface-visibility: visible;
+    }
+
+    .flap-top-face {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #fff9f0 0%, #f1d9c5 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      filter: drop-shadow(0 6px 10px rgba(45, 10, 24, 0.28));
+    }
+
+    .envelope.is-opening .flap-top { transform: rotateX(180deg); z-index: 1; }
+
+    .wax-seal-btn {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      z-index: 8;
+      background: radial-gradient(circle at 32% 28%, #df3f5a 0%, #a51630 48%, #67091b 100%);
+      box-shadow: 0 8px 20px rgba(20, 0, 8, 0.55), inset 0 2px 6px rgba(255, 190, 200, 0.45), 0 0 0 3px rgba(229, 190, 115, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fde8be;
+      transition: transform 0.35s ease, opacity 0.45s ease, filter 0.45s ease;
+      animation: sealPulse 2.4s ease-in-out infinite;
+    }
+
+    .wax-seal-btn.breaking { animation: none; transform: translate(-50%, -50%) scale(1.25) rotate(12deg); opacity: 0; filter: blur(4px); pointer-events: none; }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 8px 20px rgba(20, 0, 8, 0.55), 0 0 0 3px rgba(229, 190, 115, 0.35), 0 0 18px rgba(229, 190, 115, 0.25); }
+      50% { box-shadow: 0 10px 24px rgba(20, 0, 8, 0.6), 0 0 0 5px rgba(229, 190, 115, 0.55), 0 0 34px rgba(217, 59, 88, 0.6); }
+    }
+
+    .tap-prompt { animation: promptGlow 2.2s ease-in-out infinite; }
+    @keyframes promptGlow {
+      0%, 100% { opacity: 0.78; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); text-shadow: 0 0 14px rgba(243, 219, 164, 0.65); }
+    }
+
+    .letter-view {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 68px 16px 80px;
+      display: none;
+      opacity: 0;
+      transform: translateY(48px) scale(0.96);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-view.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    .parchment-card {
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.9), transparent 55%),
+        radial-gradient(circle at 80% 90%, rgba(247, 224, 214, 0.55), transparent 55%),
+        linear-gradient(170deg, #fffcf7 0%, #faf0e1 52%, #f5e5d2 100%);
+      border-radius: 22px;
+      padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 54px);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(229, 190, 115, 0.55);
+      overflow: hidden;
+    }
+
+    .parchment-inner-frame { position: absolute; inset: 12px; border: 1px solid rgba(196, 126, 122, 0.42); border-radius: 14px; pointer-events: none; }
+
+    .memory-card {
+      background: linear-gradient(135deg, rgba(255, 240, 243, 0.92) 0%, rgba(255, 249, 245, 0.96) 100%);
+      border: 1px solid rgba(217, 119, 136, 0.32);
+      border-left: 4px solid #c93b57;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 22px rgba(158, 27, 50, 0.07);
+    }
+
+    .promise-item {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(212, 169, 92, 0.42);
+      border-left: 3.5px solid #c89d54;
+      border-radius: 13px;
+      padding: 13px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .keepsake-box {
+      position: relative;
+      background: linear-gradient(155deg, rgba(255, 244, 246, 0.96) 0%, rgba(255, 250, 243, 0.98) 55%, rgba(252, 234, 238, 0.92) 100%);
+      border: 1.5px solid rgba(201, 59, 87, 0.35);
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 30px);
+    }
+
+    .keepsake-quote {
+      border-left: 3px solid #c93b57;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 16px;
+      font-style: italic;
+      color: #7c1c30;
+    }
+
+    .signoff-card {
+      background: linear-gradient(145deg, rgba(252, 232, 236, 0.85) 0%, rgba(255, 248, 240, 0.95) 100%);
+      border: 1px solid rgba(201, 59, 87, 0.38);
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 30px);
+    }
+
+    .reveal-section { opacity: 0; transform: translateY(18px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal-section.in-view { opacity: 1; transform: translateY(0); }
+
+    .floating-controls { position: fixed; top: 14px; right: 14px; z-index: 40; display: flex; gap: 8px; }
+
+    .glass-btn {
+      backdrop-filter: blur(12px);
+      background: rgba(45, 10, 24, 0.62);
+      border: 1px solid rgba(229, 190, 115, 0.45);
+      color: #fde8be;
+      border-radius: 9999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      font-family: 'Poppins', sans-serif;
+      cursor: pointer;
+    }
+
+    .rose-btn {
+      background: linear-gradient(135deg, #c92a49 0%, #92152f 100%);
+      color: #fff8ee;
+      border: 1px solid rgba(243, 219, 164, 0.55);
+      border-radius: 9999px;
+      padding: 13px 26px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .outline-btn {
+      background: rgba(255, 250, 243, 0.85);
+      color: #7c1c30;
+      border: 1px solid rgba(158, 27, 50, 0.35);
+      border-radius: 9999px;
+      padding: 12px 22px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .rose-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 28px auto; width: 100%; max-width: 340px; }
+    .rose-divider::before, .rose-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(196, 110, 122, 0.55), transparent); }
+
+    .letter-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+      font-weight: 700;
+      color: #8c162d;
+      text-align: center;
+      line-height: 1.3;
+      margin-bottom: 14px;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .letter-heading::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #c89d54, #c93b57, #c89d54, transparent);
+    }
+  </style>
+</head>
+<body>
+  <div class="twilight-glow"></div>
+  <canvas id="ambientCanvas"></canvas>
+  <canvas id="burstCanvas"></canvas>
+
+  <div class="floating-controls">
+    <button id="toggleShowerBtn" class="glass-btn" title="Extra Rose Shower">🌹 <span class="hidden sm:inline">Rose Shower</span></button>
+    <button id="replayTopBtn" class="glass-btn hidden" title="Replay Envelope">✉️ <span class="hidden sm:inline">Replay</span></button>
+  </div>
+
+  <main id="envelopeScene" class="scene-wrapper">
+    <div class="envelope-stage">
+      <div class="text-center mb-8 px-4">
+        <p class="font-sans-clean text-xs sm:text-sm tracking-[0.26em] uppercase text-[#f3dba4]/85 mb-2">10 May 2025 &bull; New Year 2027</p>
+        <h1 class="font-script text-4xl sm:text-5xl text-[#ffe9ee]">For My Cutie</h1>
+      </div>
+
+      <div id="envelopeFloat" class="envelope-float">
+        <div id="envelope" class="envelope paper-texture" role="button" aria-label="Open your New Year love letter">
+          <div class="envelope-inner"></div>
+          <div class="envelope-letter-peek">
+            <div class="w-full h-full border border-[#e5be73]/50 rounded-md flex flex-col items-center justify-start pt-4 px-3 text-center">
+              <span class="text-xs tracking-[0.2em] uppercase text-[#9e1b32]/75 font-sans-clean">A Letter For You</span>
+              <p class="font-script text-2xl sm:text-3xl text-[#8d1930] mt-1 leading-tight">Happy New Year 2027</p>
+              <div class="w-16 h-[1px] bg-[#d98a98]/60 my-2"></div>
+              <p class="text-[11px] text-[#6c4149] italic">Meri softy ke liye... 🤭❤️</p>
+            </div>
+          </div>
+          <div class="envelope-pocket">
+            <div class="flap-left"></div>
+            <div class="flap-right"></div>
+            <div class="flap-bottom"></div>
+          </div>
+          <div class="envelope-gold-trim"></div>
+          <div class="flap-top"><div class="flap-top-face"></div></div>
+          <button id="waxSealBtn" class="wax-seal-btn" aria-label="Break wax seal to open letter">
+            <svg class="w-6 h-6 mb-0.5 text-[#fde8be]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span class="font-display text-[10px] tracking-[0.14em] font-semibold">2027</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="tapPrompt" class="tap-prompt mt-10 text-center font-sans-clean text-sm sm:text-base text-[#f9e5be] px-4 cursor-pointer">
+        Tap the wax seal to open your New Year surprise ❤️
+      </p>
+    </div>
+  </main>
+
+  <section id="letterView" class="letter-view" aria-live="polite">
+    <article class="parchment-card paper-texture">
+      <div class="parchment-inner-frame"></div>
+
+      <header class="relative z-10 text-center pt-6 pb-4 reveal-section">
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fce8ec] border border-[#d98a98]/50 text-[#8f172e] font-sans-clean text-[11px] sm:text-xs font-medium tracking-[0.12em] uppercase">💌 30 Dec &rarr; 1 Jan 2027</span>
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fff7e8] border border-[#d4a95c]/55 text-[#8a6220] font-sans-clean text-[11px] sm:text-xs font-medium tracking-[0.12em] uppercase">🌹 10 May 2025</span>
+        </div>
+        <h1 class="font-script text-4xl sm:text-6xl text-[#8c162d] leading-tight">Happy New Year, meri cutie! 🤭❤️</h1>
+        <p class="font-dancing text-xl sm:text-2xl text-[#a64255] mt-2">A keepsake letter written straight from my heart...</p>
+      </header>
+
+      <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+      <div class="relative z-10 space-y-6 text-[15.5px] sm:text-[17px] leading-[1.85] text-[#3a1f24]">
+        <div class="reveal-section space-y-4">
+          <h2 class="letter-heading">Happy New Year, meri softy! ✨</h2>
+          <p class="font-medium text-[#7c1c30]">Happy new yearr meri cutieee🤭❤️</p>
+          <p>Sbse pehle wish apko new year ka kyu ki tum sbse pehle aati ho mere liye 🤭 vese mene socha tha ki me na ye paragraph likhunga nhi audio me bolunga but yk me nhi bol pata or agar jitna me ye likhunga like kafi bda hoga ye to utna me nhi bol paunga isliye me ye likh hi rha hu vese to ye me 30 ko likh rha hu or tumhe 31 raat 12 bje mtlb 1 jan ko milega ye kher chhodo ye sb</p>
+          <p>Happy new year meri softy ik mene is saal kafi kuch kra like jisse tumhe hurt bhi hua or mtlb mene bht kuch aesa bhi kra jisse tumhe special bhi feel krvaya bht mujhe yaad nhi kyu ki me bs tumhe special hi feel krvaunga har time or hurt me unintentionally krdeta hu like aese nhi ki mera maan kr gya or tumhe rula diya aesa nhi hai kuch or mene na bht pehle se soch rkha tha ki me isme kya kya likhunga but ab kuch yaad hi nhi arha but its okay new year with my same girl and I hope ki ham hamesha aese hi new year celebrate kre mtlb isse bhi aacha</p>
+        </div>
+
+        <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+        <div class="reveal-section space-y-4">
+          <h2 class="letter-heading">Ending 2026 With My Same Girl ✨</h2>
+          <div class="keepsake-quote text-[14.5px] sm:text-[15.5px]">10 May 2025 &bull; Ending 2026 with the same person jiske saath 2025 end kiya tha, aur ab usi ke saath 2027 enter kar raha hoon. ❤️</div>
+          <p>and ik pichle sal jb mene tumharr liye pehli bar letter likha tha new year pr to usme itna sb nhi likh paya tha kyu ki ham us time itne close nhi the but har saal sbhi ko death ke pass lata hai but ham rk dusre ke close arhe hai and it's totally fine😙 mtlb last year ko agar me is year se campair kru to ye saal kafi better rha but ye wala 2027 isse bhi aacha jayegaaa bht jada aacha ham sath rahege ye saal bhi ldte rahenge pyaar krenge ek dusre ko suppport krenge or khush rahenge agar sath ldai krenge to sath me hi solve krengee or now i can say ending 2026 with same person jiske sath mene 2025 bhi end kra or ab usi ke sath 2027 enter kr rha hu like I can't explain that much jitna tum krleti ho mujhe tips dedo yr😭😭</p>
+        </div>
+
+        <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+        <div class="reveal-section pt-1 space-y-5">
+          <h2 class="letter-heading">Is saal ki humari kuch best achievements 💌</h2>
+          <p>or is saal hamne bht kuch kra like bht saari achievements complete kri:</p>
+
+          <ol class="space-y-4 list-none p-0 m-0">
+            <li class="memory-card">
+              <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-[#fce8ec] border border-[#d4a95c]/60 flex items-center justify-center text-lg shrink-0">😚</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5 pb-1.5 border-b border-[#d98a98]/30">
+                    <h3 class="font-display font-bold text-[#8c162d] text-base sm:text-lg m-0">1. First Cheek Kiss</h3>
+                    <span class="text-[11px] font-sans-clean uppercase tracking-wider text-[#9c6f24] bg-[#fff7e8] border border-[#d4a95c]/45 rounded-full px-2.5 py-0.5">Pure Heaven</span>
+                  </div>
+                  <p class="text-[14.5px] sm:text-[15.5px] leading-[1.8] text-[#3a1f24] m-0">jese first chick kiss kri thi tumne or vo feeling to like bht jada aachi thi bht or mere liye like bht badiya thi mtlb first time jb tumne kri to i was in heaven 😭😭 kyu ki like excitement or dopamine high hogya tha or blush to bht jada kra tha us din</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="memory-card">
+              <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-[#fce8ec] border border-[#d4a95c]/60 flex items-center justify-center text-lg shrink-0">🫂</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5 pb-1.5 border-b border-[#d98a98]/30">
+                    <h3 class="font-display font-bold text-[#8c162d] text-base sm:text-lg m-0">2. First Perfect Hug</h3>
+                    <span class="text-[11px] font-sans-clean uppercase tracking-wider text-[#9c6f24] bg-[#fff7e8] border border-[#d4a95c]/45 rounded-full px-2.5 py-0.5">My First Ever</span>
+                  </div>
+                  <p class="text-[14.5px] sm:text-[15.5px] leading-[1.8] text-[#3a1f24] m-0">or first time perfection hug vo to sbse jada best feeling thi meri kyu ki vo meri first hug thi jo mene kisi ke sath kri hai or shyd hug krne se banda relax hota hai but us din to me bht khush tha</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="memory-card">
+              <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-[#fce8ec] border border-[#d4a95c]/60 flex items-center justify-center text-lg shrink-0">🤍</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5 pb-1.5 border-b border-[#d98a98]/30">
+                    <h3 class="font-display font-bold text-[#8c162d] text-base sm:text-lg m-0">3. Making You Comfortable</h3>
+                    <span class="text-[11px] font-sans-clean uppercase tracking-wider text-[#9c6f24] bg-[#fff7e8] border border-[#d4a95c]/45 rounded-full px-2.5 py-0.5">Most Special</span>
+                  </div>
+                  <p class="text-[14.5px] sm:text-[15.5px] leading-[1.8] text-[#3a1f24] m-0">or uske baad jb mene tumhe bht jada comfortable feel krvaya like mere liye ye bht badi achievement hai kyu ki mene kbhi aesa socha nhi tha ki me kisi ko itna jada khud ke sath comfortable krlunga like mujhe aesa lgta tha ki mere sath kon hi rahega or sath me itna pyaar krega mujhe but tumne kra or I'm damn lucky to have you or me kbhi tumhe khona nhi chahunga ek paal ko me agar apni sans lene ki shakti khoo dunga but tumhe nhi kafi lame tha ye😭😭🤧 or like meri khushi me na kbhi explain nhi kr skta jb me tumhare sath hota hu like me dukhi to mushkil se hua hounga yaad bhi nhi last kb hua tha kyu ki tum khush hi itna jada rkhti ho mujhe or bs aese hi hamesha rkhna and I'm the most comfortable with you</p>
+                </div>
+              </div>
+            </li>
+
+            <li class="memory-card">
+              <div class="flex items-start gap-3.5">
+                <span class="w-9 h-9 rounded-full bg-[#fce8ec] border border-[#d4a95c]/60 flex items-center justify-center text-lg shrink-0">💋</span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5 pb-1.5 border-b border-[#d98a98]/30">
+                    <h3 class="font-display font-bold text-[#8c162d] text-base sm:text-lg m-0">4. Unexpected Moment</h3>
+                    <span class="text-[11px] font-sans-clean uppercase tracking-wider text-[#9c6f24] bg-[#fff7e8] border border-[#d4a95c]/45 rounded-full px-2.5 py-0.5">Best Feeling Ever</span>
+                  </div>
+                  <p class="text-[14.5px] sm:text-[15.5px] leading-[1.8] text-[#3a1f24] m-0">or haaan apni latest achievement idk tum shyd mujhe bacha smjhogi ya over reacter but mere liye ye sb naya hai mene ldkiyo se bate kri hai but kbhi kisi se itna comfortable nhi hua me or ajj wali lip kiss like mene expect kra tha ki tum gal pr logi but unexpectedly lip pr dedi and tumhare jane ke baad meri feeling jo thi me nhi explain kr paunga kbhi like us time I'm the most happiest person ever mtlb me bed pr leta or khoo gya bs usi me 😭😭kyu ki hug chlta hai chick pr kiss bhi its okay but lip pr 😭😭😭 bs me roota nhi vrna me khushi ke mare roo dunga sach me or like one of the best feeling ever in my entire life 😭😭❤️ kese explain kru idk kher ye to apni thi achievements jo ki puri hogi</p>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+        <div class="reveal-section space-y-5">
+          <h2 class="letter-heading">Tumhari smile aur mere promises 🤍</h2>
+          <div class="grid grid-cols-1 gap-3">
+            <div class="promise-item"><span class="text-lg">🤝</span><p class="text-[14.5px] m-0"><strong class="text-[#8c162d]">Friends &amp; Updates:</strong> Doston ke saath jaunga toh hamesha bata kar, puch kar aur har update dekar jaunga.</p></div>
+            <div class="promise-item"><span class="text-lg">🎮</span><p class="text-[14.5px] m-0"><strong class="text-[#8c162d]">Less Gaming, Good Boy Mode:</strong> Game zyada nahi khelunga 😭 aur good boy ki tarah baat manunga.</p></div>
+            <div class="promise-item"><span class="text-lg">😜</span><p class="text-[14.5px] m-0"><strong class="text-[#8c162d]">Annoying You Forever:</strong> Tumhe tang karna meri best feeling hai.</p></div>
+            <div class="promise-item"><span class="text-lg">🥺</span><p class="text-[14.5px] m-0"><strong class="text-[#8c162d]">Long Distance Care:</strong> Darr chhod jaane ka nahi, tumhara dhyan rakhne ka hai.</p></div>
+          </div>
+          <p>or ab like jo jo mene in saal kra aesa jisse tumhe bura lga vo me is saal nhi krunga kyu ki ik tum hurt hoti ho tumhe bura lgta hai or mujhe bhi bura lgta hai bht jb tum rooti ho meri vjha se ya kisi bhi reason se kyu ki koi bhi apne pyare se chand ko dhalta hua nhi dekh skta or me to bilkul nhi or tum hamesha mujhe hasti hui smile krti hui khush khush excited bht jada achi lgti ho or roona ya udas hona tumpr bilkul suit nhi krna gussa hona to alag baat hai tumhara haq banta hai gussa krne ka dantne ka marne ka apna haq jtane ka ye sb tum kr skti ho its okay but roona dukhi hona ye nhi kr skti ek paal ko me tumhe peri me gir ke mna lunga but roona is not accepted or tumhe jo chahe just say to me log apni wali ko palko pr bithate hai me to tumhe sar ke uper bhi chair lga kr bithaunga me bhi dekhu konsa tumhe neeche utar skta hai koi neeche utare to sayi meri princess ko uski khal na utar du me😌</p>
+          <p>or mera bina btaye dosto ke sath jana like ik tumhe gussa ata hai jb me bahar jata hu dosto sath bina btaye but i swear me dosto ke sath jaunga to unhi ke sath vapis aayunga or hamare beech me kbhi koi ldki ya aesa kuch nhi hoga mtlb me tumhe dosto ke sath mil skta hu but me kbhi bhi kisi ldki ke sath baat krta hua nhi milunga ya ghumta hua tumhare alawa but idk me kya kya likh rha hu jo likhna hai vo to likh nhi rha 😭😭 dimag nhi kam kr rha but in the end mera bahar jana dosto ke sath ya mera ghumna ya mera game khelna ya tumhari baat na manna jisse tumhe bura lgta hai ya gussaa ata hai ye sb me is saal nhi krunga me tumhari saari baate manunga goof boy ki trha or me dosto ke sath kahi jaunga to tumhe bta kr jaunga mtlb puch kr jaunga or agar mene na pucha to har ek updates dunga or me game nhi khelunga to alag baat hai but jada nhi khelunga 😭😭😭 ispe me kya bolu  but mtlb me vo chize avoid krunga jisse tumhe bura lgta hai or tumhe gussa dilwana to yr kam hai mera 😭😭 tumhe pareshan krna ya majak udana is my best feeling or jb tum chidti ho vo to yr 😭😭 bestest mtlb tumhe annoy krne ke liye to me apni kabar se bhi ajaunga uth kr but yr tumhare aane ke baad me bht jada sudhar gya hu like bht jada or tum ayi meri life me ye bht badi chiz hai like 10 may 2025 ye date kbhi nhi bhulunga me kbhi bhi nhi or jb tum lond distance ki baat krti ho ya tumhare bahar jane ki to like me vo baat isliye khtm krdeta hu udherr hi kyu ki I'm not ready for it because I'm scared isliye nhi ki tum chhod ke chali jaogi ya cheat krdogi isliye ki tum apna dhyan kese rkhogi me tumhe dekh nhi paunga or bht kuch yr😭😭 jb jana ho us time btana aese baate na kra kro kyu ki me ready nhi hu abhi iske liye😭😭 I'm sorry or mene is saal tumhe jitna bhi pyaar kra i hope me tumhe isse bhi jada pyaar kru or fuck off i hope me tumhee is saal se bhi bht jada pyaar krunga becoz i want you to be happy tumhari ek smile ke liye I'll burn everything into ashes 😭😭😭areee itni bhari lines saari aaj hi nikal rhi hai bhai ye line ke bare me jana sochna mt yk actions movies favourite hai meri to me dialogue mar deta hu but i loveee youu sooo much</p>
+        </div>
+
+        <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+        <div class="reveal-section keepsake-box space-y-4">
+          <h2 class="letter-heading">Meri Paramsundari ke liye 🌹</h2>
+          <p>or like mene tumhari tareef nhi kri isme but fool ki tareef kya krni jb usne har time dikhna hi sunder hai or tum fool se bhi jada sunder ho meri paramsundari madam😭😭💋❤️ tumse jada hot beautiful gorgeous pretty ldki ajj nhi bani hogi like agar banegi to vo fr tumhare parents ke mood pr depend hai😭😭😂 joking gussa mt hona sorry but I'm super lucky jo tum meri life me ayi mujhe gyan diya or mera khun peeya😌 but its okay tum nhi peeyogi to koi or thori peeyega or bs me chize kese explain kru or bs aese smjho ki tumhare aane se meri life khil gayi bs jana mt yr kbhii😭😭 vrna mera pta nhi kya hoga its sb tumne mujhe seekhaya aacha insaan bnaya or me is capable hua kii me tumhe bht jada khush rkh pata hu respect ke sath or comfortable bhi ye sb tumhare karan hua hai me bs tumhe kese Thankyou kru yr😭😭😭 tum hi bta do or meri cutie ka to bday bhi hai is month to be ready mtlb ye to mujhe khud ko bolna chahiye😭🤭</p>
+          <p>or ye saal mere liyee bht acha bhi gyaaa or kuch had tk bura bhi gyaa like yk hospitals ke chakkar lgana or hospital ka bench😭 maut aajaye bs waha soone ka na mile kbhi or agar lambe ho to jameen jada better lgne lgegi tumhe😭 kher its okay jo hua hogya bura sochne se kuch nhi hota jo aacha hua mujhe wahi yaad hai kuch had tk to becoz yk meri memory or aachaa to bht kuch hua like ye saal me tumhe bht jada khush rkh paya apne sath haan me manta hu ki mene tumhe hurt bhi kra rulaya bhi but mere kbhi bhi intention aese nhi the me bs tumhe khush rkhna chahta hu har saal and bs ham aese hi or isse jada better apna new year celebrate kre or bht log hoyenge jo tumhee gulab dedenge but gulab ki trha rkha har kisi ke fitrat me nhi or me promise krta hu ki me hamesha tumhe khush rkhunga apne pass rkhunga or kbhi hurt nhi krunga tum mere liye utni hi important ho jitni ek insan ko uska dil directly tum meri dil ho agar tumse mera khun nhi jayega to usko oxygen kese jayega or vo saf kese hoyega isliye me tumhe khun peene wale bolta hu or ik ye paragraph bht bda hogya haai or mene socha tha ki aese hi bhej dunga tumhe but nhi bhejunga me aese hi kyu ki vo bht simple lgta or meri asthethic girl ko shyd aacha nhi lgegaa vese to tumhe sb acha lgta hai but yk simple chize krna is not my type or ydk how much i lovee you i loveee you as much as anyone can't do or meri english ignore krna kyu ki yk utni achi nhi hai but tumhara name to bht ache se pronunciate kr skta hu me😚😚</p>
+        </div>
+
+        <div class="rose-divider reveal-section"><span>❀</span><span>✦</span><span>❀</span></div>
+
+        <div class="reveal-section signoff-card space-y-5">
+          <h2 class="letter-heading">At the end... ❤️</h2>
+          <p>chalo isko me yaha hi khtm krta hu kyu ik ye bht bda hogya hai or bs end me ye hi ki I'm sorry mene jitni bar bhi tumhe is saal hurt kra and I'm sorry jitni bhi bar mene tumhe rulaya and I'm sorry jb bhi mene tumhe gussa kra and I'm jb bhi mene tumhari baat nhi mani and at last I'm for everything jo bhi mene kra jisse tumhe aacha nhi lga and me 2027 me aesa kuch nhi krunga me tumhe khush rkhunga hamesha or pehle se yaha pyaar krungaa or bht jada krungaa or tumhara dhyan rkhunga hamesha i loveeeeee youuuu sooooo sooo mucch merri janeman❤️💋💋💋 and happy newyear meri softy 💋❤️❤️❤️  ik hamari baat kam hoyegi kal se but me hamesha tumhara hi hu or tumhare sath hu jb chaho call msg kr skti ho I'll always free for you my love❤️❤️ dhyaan rkhna hamesha or khush rha kro bs that's all i want again happy new year my love 💋❤️❤️ stay healthy safe and happy ❤️</p>
+          <div class="text-center pt-3 border-t border-[#d98a98]/35">
+            <p class="font-script text-3xl sm:text-4xl text-[#8c162d]">Forever Yours, Happy New Year 2027!</p>
+            <p class="font-sans-clean text-xs sm:text-sm text-[#7c1c30]/85 tracking-wider uppercase mt-1">I&rsquo;ll always be free for you, my love ❤️</p>
+          </div>
+        </div>
+
+        <div class="reveal-section flex flex-col sm:flex-row items-center justify-center gap-3 pt-6 pb-4">
+          <button id="roseShowerBtn" class="rose-btn w-full sm:w-auto">Send a Virtual Rose Shower 🌹</button>
+          <button id="replayEnvelopeBtn" class="outline-btn w-full sm:w-auto">Fold &amp; Replay Envelope ✉️</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    const ambientCanvas = document.getElementById('ambientCanvas');
+    const ambientCtx = ambientCanvas.getContext('2d');
+    const burstCanvas = document.getElementById('burstCanvas');
+    const burstCtx = burstCanvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      ambientCanvas.width = width * dpr; ambientCanvas.height = height * dpr;
+      ambientCanvas.style.width = width + 'px'; ambientCanvas.style.height = height + 'px';
+      ambientCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      burstCanvas.width = width * dpr; burstCanvas.height = height * dpr;
+      burstCanvas.style.width = width + 'px'; burstCanvas.style.height = height + 'px';
+      burstCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resizeCanvases();
+    window.addEventListener('resize', resizeCanvases);
+
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.8 + 0.4,
+      alpha: Math.random(), speed: Math.random() * 0.015 + 0.005, dir: Math.random() > 0.5 ? 1 : -1
+    }));
+
+    const petalColors = [
+      { c1: '#e6395c', c2: '#9e1432' },
+      { c1: '#f06281', c2: '#b82545' },
+      { c1: '#d1264b', c2: '#7a0d24' },
+      { c1: '#f7a1b3', c2: '#d95772' }
+    ];
+
+    function createPetal(initial = false) {
+      return {
+        x: Math.random() * width, y: initial ? Math.random() * height : -24 - Math.random() * 60,
+        size: Math.random() * 10 + 7, speedY: Math.random() * 1.2 + 0.65, speedX: Math.random() * 0.8 - 0.4,
+        swayAmp: Math.random() * 1.4 + 0.5, swayFreq: Math.random() * 0.02 + 0.008, angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.035, flip: Math.random() * Math.PI * 2, flipSpeed: Math.random() * 0.04 + 0.015,
+        opacity: Math.random() * 0.45 + 0.45, t: Math.random() * 100,
+        palette: petalColors[Math.floor(Math.random() * petalColors.length)]
+      };
+    }
+
+    const petals = Array.from({ length: width < 640 ? 22 : 34 }, () => createPetal(true));
+    let burstParticles = [];
+
+    function drawPetalShape(ctx, p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.scale(1, 0.55 + Math.abs(Math.cos(p.flip)) * 0.45);
+      ctx.globalAlpha = p.opacity;
+      const s = p.size;
+      const grad = ctx.createRadialGradient(-s * 0.2, -s * 0.2, 0, 0, 0, s);
+      grad.addColorStop(0, p.palette.c1);
+      grad.addColorStop(1, p.palette.c2);
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.bezierCurveTo(s * 0.9, -s * 0.8, s, s * 0.5, 0, s);
+      ctx.bezierCurveTo(-s, s * 0.5, -s * 0.9, -s * 0.8, 0, -s);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function launchRoseBurst(originX = width / 2, originY = height / 2, count = 48) {
+      const symbols = ['🌹', '❤️', '✨', '💕', '🌸'];
+      for (let i = 0; i < count; i++) {
+        const isEmoji = Math.random() < 0.42;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 7 + 2.5;
+        burstParticles.push({
+          type: isEmoji ? 'emoji' : 'petal',
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          x: originX + (Math.random() - 0.5) * 40, y: originY + (Math.random() - 0.5) * 20,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 3.8,
+          gravity: isEmoji ? 0.11 : 0.08, size: isEmoji ? (Math.random() * 14 + 14) : (Math.random() * 10 + 7),
+          angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.12, flip: Math.random() * Math.PI,
+          flipSpeed: 0.06, opacity: 1, life: 1, decay: Math.random() * 0.008 + 0.006,
+          palette: petalColors[Math.floor(Math.random() * petalColors.length)]
+        });
+      }
+    }
+
+    function launchFullScreenRoseShower() {
+      const symbols = ['🌹', '❤️', '✨', '💖', '🌸'];
+      for (let i = 0; i < 65; i++) {
+        const isEmoji = Math.random() < 0.48;
+        burstParticles.push({
+          type: isEmoji ? 'emoji' : 'petal',
+          symbol: symbols[Math.floor(Math.random() * symbols.length)],
+          x: Math.random() * width, y: -30 - Math.random() * 260,
+          vx: (Math.random() - 0.5) * 2.2, vy: Math.random() * 2.8 + 2.2,
+          gravity: 0.025, size: isEmoji ? (Math.random() * 16 + 15) : (Math.random() * 11 + 8),
+          angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.07, flip: Math.random() * Math.PI,
+          flipSpeed: 0.05, opacity: 1, life: 1, decay: 0.0032,
+          palette: petalColors[Math.floor(Math.random() * petalColors.length)]
+        });
+      }
+    }
+
+    function animate() {
+      ambientCtx.clearRect(0, 0, width, height);
+      for (const s of stars) {
+        s.alpha += s.speed * s.dir;
+        if (s.alpha >= 1 || s.alpha <= 0.15) s.dir *= -1;
+        ambientCtx.beginPath();
+        ambientCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ambientCtx.fillStyle = `rgba(249, 229, 190, ${s.alpha * 0.8})`;
+        ambientCtx.fill();
+      }
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        p.t += 1; p.y += p.speedY; p.x += p.speedX + Math.sin(p.t * p.swayFreq) * p.swayAmp;
+        p.angle += p.spin; p.flip += p.flipSpeed;
+        drawPetalShape(ambientCtx, p);
+        if (p.y > height + 30 || p.x < -40 || p.x > width + 40) petals[i] = createPetal(false);
+      }
+      burstCtx.clearRect(0, 0, width, height);
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.vy += b.gravity; b.x += b.vx; b.y += b.vy; b.angle += b.spin; b.flip += b.flipSpeed;
+        b.life -= b.decay; b.opacity = Math.max(0, b.life);
+        if (b.type === 'emoji') {
+          burstCtx.save(); burstCtx.translate(b.x, b.y); burstCtx.rotate(b.angle * 0.35);
+          burstCtx.globalAlpha = b.opacity; burstCtx.font = `${b.size}px serif`;
+          burstCtx.textAlign = 'center'; burstCtx.textBaseline = 'middle';
+          burstCtx.fillText(b.symbol, 0, 0); burstCtx.restore();
+        } else {
+          drawPetalShape(burstCtx, b);
+        }
+        if (b.life <= 0 || b.y > height + 100) burstParticles.splice(i, 1);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    const envelopeScene = document.getElementById('envelopeScene');
+    const envelopeFloat = document.getElementById('envelopeFloat');
+    const envelope = document.getElementById('envelope');
+    const waxSealBtn = document.getElementById('waxSealBtn');
+    const tapPrompt = document.getElementById('tapPrompt');
+    const letterView = document.getElementById('letterView');
+    const replayTopBtn = document.getElementById('replayTopBtn');
+    const replayEnvelopeBtn = document.getElementById('replayEnvelopeBtn');
+    const roseShowerBtn = document.getElementById('roseShowerBtn');
+    const toggleShowerBtn = document.getElementById('toggleShowerBtn');
+
+    let isAnimating = false;
+
+    function openEnvelope() {
+      if (isAnimating) return;
+      isAnimating = true;
+      envelopeFloat.classList.add('paused');
+      waxSealBtn.classList.add('breaking');
+      tapPrompt.style.opacity = '0';
+      const rect = waxSealBtn.getBoundingClientRect();
+      launchRoseBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 54);
+      setTimeout(() => envelope.classList.add('is-opening'), 280);
+      setTimeout(() => {
+        envelopeScene.style.opacity = '0';
+        envelopeScene.style.transform = 'scale(0.95) translateY(20px)';
+        launchFullScreenRoseShower();
+      }, 1150);
+      setTimeout(() => {
+        envelopeScene.style.display = 'none';
+        letterView.style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        requestAnimationFrame(() => {
+          letterView.classList.add('visible');
+          replayTopBtn.classList.remove('hidden');
+          triggerSectionReveals();
+        });
+        isAnimating = false;
+      }, 1650);
+    }
+
+    function replayEnvelope() {
+      if (isAnimating) return;
+      isAnimating = true;
+      letterView.classList.remove('visible');
+      replayTopBtn.classList.add('hidden');
+      setTimeout(() => {
+        letterView.style.display = 'none';
+        envelope.classList.remove('is-opening');
+        waxSealBtn.classList.remove('breaking');
+        envelopeFloat.classList.remove('paused');
+        tapPrompt.style.opacity = '';
+        envelopeScene.style.display = 'flex';
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        document.querySelectorAll('.reveal-section').forEach(el => el.classList.remove('in-view'));
+        requestAnimationFrame(() => {
+          envelopeScene.style.opacity = '1';
+          envelopeScene.style.transform = 'scale(1) translateY(0)';
+        });
+        isAnimating = false;
+      }, 550);
+    }
+
+    function triggerSectionReveals() {
+      const sections = document.querySelectorAll('.reveal-section');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      sections.forEach((sec, idx) => {
+        if (idx < 3) setTimeout(() => sec.classList.add('in-view'), idx * 140);
+        else observer.observe(sec);
+      });
+    }
+
+    waxSealBtn.addEventListener('click', (e) => { e.stopPropagation(); openEnvelope(); });
+    envelope.addEventListener('click', openEnvelope);
+    tapPrompt.addEventListener('click', openEnvelope);
+    replayEnvelopeBtn.addEventListener('click', replayEnvelope);
+    replayTopBtn.addEventListener('click', replayEnvelope);
+    roseShowerBtn.addEventListener('click', () => { launchFullScreenRoseShower(); launchRoseBurst(width / 2, height * 0.72, 36); });
+    toggleShowerBtn.addEventListener('click', () => launchFullScreenRoseShower());
+
+    window.onload = function () { resizeCanvases(); animate(); };
+  </script>
+</body>
+</html>
